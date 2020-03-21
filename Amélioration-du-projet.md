@@ -11,7 +11,12 @@ Correction anomalies :
 
 Nouvelles fonctionnalités :
 
--   Gestion des autorisations par rapport aux roles - Seuls les utilisateurs ayant le role admin peuvent accéder aux pages de gestions des utilisateurs - Les tâches ne peuvent être supprimées que par les utilisateurs ayant créer les tâches en question - Les tâches rattachés à l'utilisateur anonyme peuvent être supprimé uniquement par les utilisateurs ayant le rôle administrateur - Mise en place de voter pour controler les droits
+-   Gestion des autorisations par rapport aux roles
+
+    -   Seuls les utilisateurs ayant le role admin peuvent accéder aux pages de gestions des utilisateurs
+    -   Les tâches ne peuvent être supprimées que par les utilisateurs ayant créer les tâches en question
+    -   Les tâches rattachés à l'utilisateur anonyme peuvent être supprimé uniquement par les utilisateurs ayant le rôle administrateur
+    -   Mise en place des voters symfony pour controler les droits
 
 -   Implémentation de tests automatisés - PHP unit : tests unitaires et fonctionnel de l'application (entité + controlleur) - Rapport de couvertures du code > 80% - Utilisation des fixtures pour générer des données de tests
 
