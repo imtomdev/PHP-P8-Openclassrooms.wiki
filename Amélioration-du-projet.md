@@ -34,3 +34,9 @@ Refacto Design :
 -   Formulaires
 -   Vue liste des tâches
 -   Mise en place de Webpack Encore (gestion plus rapides des assets -> performance)
+
+Ce qu'il peut être mis en place par la suite :
+
+-   Mettre en place l'intégration continue sur le projet (Travis Yml, Gitlab CI...)
+-   Profiter d'un abonnement Symfony Insight pour améliorer le projet
+-   Revoir tout le design en s'inspirant d'exemple de site concurent comme todoMVC
