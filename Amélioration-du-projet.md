@@ -1,0 +1,31 @@
+# Amélioration du projet
+
+Correction anomalies :
+
+-   Une tâche doit être rattaché à un utilisateur
+    -   sauvegarde de la tâche -> user rattaché a une tache (rattaché l'utilisateur authentifié)
+    -   modification d'une tâche -> pas possible de changer l'utilisateur
+    -   tâches déja créées -> rattaché a un utilisateur anonyme
+-   Ajout / edition user : choix d'un role admin / user
+-   Montée de version majeur : symfony 3.1 -> 4.2 (derniere version LTS) + montrer image erreur de sécurité github + Indirectement, cela implique aussi une montée de version de PHP : 5.4 vers 7.2
+
+Nouvelles fonctionnalités :
+
+-   Gestion des autorisations par rapport aux roles - Seuls les utilisateurs ayant le role admin peuvent accéder aux pages de gestions des utilisateurs - Les tâches ne peuvent être supprimées que par les utilisateurs ayant créer les tâches en question - Les tâches rattachés à l'utilisateur anonyme peuvent être supprimé uniquement par les utilisateurs ayant le rôle administrateur - Mise en place de voter pour controler les droits
+
+-   Implémentation de tests automatisés - PHP unit : tests unitaires et fonctionnel de l'application (entité + controlleur) - Rapport de couvertures du code > 80% - Utilisation des fixtures pour générer des données de tests
+
+-   Ajout d'une documentation du code -> PHPDoc
+
+-   Amélioration du code : suite à la montée de version en 4.2 de Symfony, le code s'est amélioré (voir audits)
+    -   Changement de la classe qui est étendu au niveau des controllers : AbstractController
+    -   Injection des bundles Symfony en autowiring
+    -   Injection des dépendances dans les paramètres des méthodes ou dans le constructeur
+    -   Amélioration de l'authentification : suppression des méthodes loginCheck et logoutCheck, remplacées par une méthode login et une méthode logout renvoyant une exception
+    -   PHPDoc
+
+Refacto Design :
+
+-   Formulaires
+-   Vue liste des tâches
+-   Mise en place de Webpack Encore (gestion plus rapides des assets -> performance)
