@@ -65,7 +65,7 @@ Ajout comparaison blackfire entre applications
 | Liste des tâches       | 0.889                     | 14.9                   | 2                   | 0.103                   |
 | Liste des utilisateurs | 0.939                     | 14.8                   | 2                   | 0.104                   |
 
-<img src="./images/audits/blackfire-application-initiale.JPG" style="width: 50%; margin: 20px 0">
+<img src="./images/audits/blackfire-application-initiale.JPG" style="margin: 20px 0">
 
 | Application améliorée  | Chargement ressources (s) | Mémoire consommée (mb) | Nombre requêtes SQL | Temps exécution SQL (s) |
 | ---------------------- | ------------------------- | ---------------------- | ------------------- | ----------------------- |
@@ -74,7 +74,7 @@ Ajout comparaison blackfire entre applications
 | Liste des tâches       | 1.24                      | 21.9                   | 3                   | 0.186                   |
 | Liste des utilisateurs | 1.07                      | 21.8                   | 2                   | 0.197                   |
 
-<img src="./images/audits/blackfire-application-amelioree.JPG" style="width: 50%; margin: 20px 0">
+<img src="./images/audits/blackfire-application-amelioree.JPG" style="margin: 20px 0">
 
 ### Chrome Dev Tools
 
@@ -83,8 +83,8 @@ Résultats des relevés de performance
 | Application initiale      | Accueil (connecté) | Liste des tâches | Liste des utilisateurs |
 | ------------------------- | ------------------ | ---------------- | ---------------------- |
 | Nombre de requête         | 9                  | 10               | 7                      |
-| Ressources externes (mb)  | 335                | 305              | 218                    |
-| Poids des ressources (mb) | 334                | 303              | 216                    |
+| Ressources externes (mb)  | 0.335              | 0.305            | 0.218                  |
+| Poids des ressources (mb) | 0.334              | 0.303            | 0.216                  |
 | Chargement total (s)      | 5.04               | 4.89             | 4.23                   |
 | Chargement du DOM (s)     | 3.14               | 2.97             | 3.36                   |
 | Chargement de la page (s) | 3.57               | 3.32             | 3.79                   |
@@ -92,19 +92,41 @@ Résultats des relevés de performance
 | Application améliorée     | Accueil (connecté) | Liste des tâches | Liste des utilisateurs |
 | ------------------------- | ------------------ | ---------------- | ---------------------- |
 | Nombre de requête         | 16                 | 16               | 14                     |
-| Ressources externes (mb)  | 0.780              | 481              | 401                    |
-| Poids des ressources (mb) | 1.6                | 1.3              | 1.3                    |
+| Ressources externes (mb)  | 0.780              | 0.481            | 0.401                  |
+| Poids des ressources (mb) | 0.9                | 0.7              | 0.6                    |
 | Chargement total (s)      | 3.75               | 3.86             | 3.86                   |
 | Chargement du DOM (s)     | 2.4                | 2.95             | 2.96                   |
 | Chargement de la page (s) | 2.54               | 3.17             | 3.14                   |
 
 ### Conclusions
 
-Blackfire (comparaison avant / après)
+Blackfire (comparaison avant / après) + Profiler Symfony
+
+Les deux audits réalisés entre l'application initiale et l'application ayant subi nos modifications nous montrent que notre application est légèrement moins performante dans la globalité.
+
+Tous les paramètres testés sont plus importants sur notre application par rapport à l'initiale. Cela s'explique par le fait que nous avons rajouté de nouvelles fonctionnalités à cette application. Le rattachement d'une tâche à un utilisateur et l'ajout d'une gestion des rôles utilisateurs rajoute des requêtes supplémentaire vers la base de donnée. Ces comportements rajoutent donc une consommation de ressource qui est mis en évidence par BlackFire.
+
+D'une manière générale, les deux applications reste très légères avec une consommation de ressource négligeable et peu de requêtes vers la base de données.
+
+Néanmoins, et nous l'avons vu avec l'ajout de nouvelles fonctionnalités, l'application peut vite se ralentir et il faut donc faire attention à la façon d'implémenter les nouvelles fonctionnalités. L'enjeu est de coder de façon la plus ergonomique possible et toujours bien respecter les [standards de notre version de Symfony](https://symfony.com/doc/4.2/best_practices/index.html).
 
 Google Dev Tools (comparaison avant / après)
 
-A la suite de l'audit de performance et de qualité du code, tirez les conclusions :
+Nos résultats obtenus en utilisant la console Google nous permettent de montrer que l'accès aux pages de l'application est plus rapide après avoir fait nos améliorations. Néanmoins, on peut voir que le poids des ressources totales des pages est globalement supérieur sur l'application améliorée.
 
--   Parler de ce qui a déja été fait et mettre en lumière les comparaisons
--   Parler de ce qui pourrait être fait par la suite
+Alors comment est-ce possible que l'application se charge plus rapidement alors qu'elle gère plus de ressource ? Cela est du au fait que nous avons installé le service webpack encore géré par Symfony pour nous permettre une meilleure gestion des assets et scripts du site.
+
+De plus, le poids des ressources est plus important sur l'application améliorée car notre application doit maintenant un fichier javascript "bundlé" et minifié qui gère beaucoup mieux les images, les scripts etc... Ce système permet aussi une mise en cache supplémentaire (couplé à celle de Symfony) pour accéder aux pages encore plus rapidement.
+
+Pour compléter notre analyse, nous avons utilisé l'outil "Audits" de Chrome Dev Tools pour pouvoir accès à davantage de métrique, notamment sur la performance de l'application.
+
+Les résultats des audits sont disponibles via les liens suivants :
+
+-   [Application initiale](http://chrome.todoandco.thomas-claireau.fr/v0/)
+-   [Application améliorée](http://chrome.todoandco.thomas-claireau.fr/v1/)
+
+Cet audit a seulement été réalisé sur les pages d'accueil de chaque application.
+
+Ce qu'on peut clairement voir, c'est que l'indicateur de performance est beaucoup moins élevé sur l'application initiale.
+
+En effet, avec l'utilisation de Webpack Encore via Symfony, la gestion des assets est amélioré (minification, cache etc...), cela contribue à l'amélioration de la performance.
