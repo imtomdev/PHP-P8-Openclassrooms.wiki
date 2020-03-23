@@ -20,9 +20,18 @@
                 -   Dans notre cas nous avons choisi l'utilisation d'un formulaire d'authentification (form_login).
                     -   check_path : définit la route Symfony utilisé pour l'authentification. De cette manière, le pare-feu laissera entrer cette route pour afficher le formulaire de connexion.
                     -   UserType.php + UserController.php : construction du formulaire de connexion
+                        -   UserType : construction du formulaire à l'aide du builder symfony
+                        -   création du formulaire sur la page à l'aide de la méthode createForm() -> affichage du formulaire sur la route associée (/login)
                 -   logout > path : définit la route utilisé pour déconnecter un utilisateur. Ajout dans le controller user d'une route pour la déconnexion - df
                     -   logout > target : définit vers quel route rediriger l'utilisateur déconnecté (cette route devra être créer au préalable dans un controlleur)
         -   Access control : permet d'autoriser des accès à certaines ressources / pages en fonction du rôle de l'utilisateur connecté (ROLE_USER, ROLE_ADMIN...).
             -   path : définit le chemin d'accès à la page
             -   roles : quel(s) rôle(s) ont accès à cette page
-        -   Voter : L'utilisateur d'access_control est conseillé dans la plupart des cas, mais si nous voulons une gestion plus poussé des rôles dans notre application (ce qui est notre cas), nous devons utiliser le système de Voter Symfony. Un voter permet
+        -   Voter : L'utilisateur d'access_control est conseillé dans la plupart des cas, mais si nous voulons une gestion plus poussé des rôles dans notre application (ce qui est notre cas), nous devons utiliser le système de Voter Symfony. Un voter permet d'autoriser un utilisateur à effectuer une action particulière (ajouter une tâche, voir la liste des utilisateurs etc...)
+            -   Pour ajouter un voter, vous pouvez passer par le terminal : make:voter
+            -   Exemple : accès à la gestion des utilisateurs : UserVoter
+                -   supports() : vérifie que le "sujet" passé en paramètre est bien une instance de la classe User
+                -   voteOnAttribute() : en fonction de l'attribut utilisé, on vérifié que l'utilisateur peut faire telle ou telle chose
+                    -   On renseigne un attribut sous forme d'une constante PHP associée à une classe. Ex : VIEW -> canView() -> on ajoute ensuite notre propre logique dans la méthode canView pour définir quel utilisateur pourra réaliser cette action.
+                    -   Utilisation du Voter dans un controller symfony
+                        -   Instanciation de l'interface "AuthorizationCheckerInterface" pour nous permettre d'utiliser la méthode "isGranted" pour vérifier que l'utilisateur connecté a bien le bon rôle pour effectuer l'action. 2 paramètres pour isGranted : la constante PHP défini dans le Voter (ex : VIEW) puis l'utilisateur actuellement connecté. La méthode renverra true si l'utilisateur est autorisé et false dans le cas contraire.
