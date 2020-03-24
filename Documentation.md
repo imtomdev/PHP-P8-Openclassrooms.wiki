@@ -85,7 +85,7 @@ Le provideur de Symfony permet de créer et d'authentifier des utilisateurs en t
 
 Il est nécessaire dans la configuration d'indiquer au provider où aller chercher les informations utilisateurs. Dans notre cas, ce sera dans l'entité User créée juste avant :
 
-```yaml
+```yml
 providers:
 	doctrine:
 		entity:
@@ -95,7 +95,7 @@ providers:
 
 La classe User doit être renseignée en suivant le namespace choisi. Dans notre cas ce sera `App\Entity\User`. Dans l'exemple précédent, nous utilisons un alias au niveau de doctrine pour ne pas avoir à rentrer tous le namespace :
 
-```yaml
+```yml
 mappings:
 	App:
 		is_bundle: false
@@ -115,7 +115,7 @@ Pour plus d'information concernant cette partie de la configuration, vous pouvez
 
 La partie encoder de la configuration du composant Security permet de configurer l'encodage des mots de passe de l'application.
 
-```yaml
+```yml
 encoders:
 	App\Entity\User: bcrypt
 ```
@@ -130,7 +130,7 @@ Le partie firewall (littéralement le pare feu) est la partie la plus importante
 
 La première partie de la configuration du firewall permet de définir les sources de l'application ignorés par le pare feu de Symfony. Par exemple, nous ne voulons pas appliquer de vérification sur les assets de l'application. Par conséquent, nous allons écrire le code suivant :
 
-```yaml
+```yml
 dev:
 	pattern: ^/(_(profiler|wdt)|css|images|js)/
 	security: false
@@ -140,7 +140,7 @@ Ce code permet, via une regex et la clé `security` à false, d'ignorer les sour
 
 La partie `main` du firewall définit le comportement du pare-feu pour tous le site.
 
-```yaml
+```yml
 main:
 	anonymous: ~
 	pattern: ^/
@@ -168,7 +168,7 @@ Il y a donc deux fichiers à ajouter pour créer ce formulaire de connexion :
 
 Le dernière clé de configuration de la partie `main` est la clé `logout` qui définit les règles de déconnexion lié au pare-feu Symfony.
 
-```yaml
+```yml
 logout:
 	path: logout
 	target: homepage
@@ -187,7 +187,7 @@ Comme on le précisait un peu plus haut dans la documentation, la clé de config
 
 Pour l'exemple, voici l'`access_control` que nous avons mis en place pour l'application :
 
-```yaml
+```yml
 access_control:
 	- { path: ^/login, roles: IS_AUTHENTICATED_ANONYMOUSLY }
 	- { path: ^/, roles: ROLE_USER }
