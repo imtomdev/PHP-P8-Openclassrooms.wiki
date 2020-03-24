@@ -18,11 +18,11 @@ Concernant PHPUnit, 61 tests ont été réalisés pour un rapport de couverture 
 
 ### Conclusion
 
-L'audit de qualité de code des deux projets (initial et amélioré) nous as permis d'observer que la montée de version a eu des bénéfices en terme de qualité de code mais aussi de sécurité. Ce n'est pas pour autant que le projet initial n'était pas sécurisé, mais la version de Symfony 3.1 n'était plus supporté et des failles de sécurité commencaient à apparaitre, comme nous l'a rappelé GitHub lors de l'installation du projet :
+L'audit de qualité de code des deux projets (initial et amélioré) nous as permis d'observer que la montée de version a eu des bénéfices en terme de qualité de code mais aussi de sécurité. Ce n'est pas pour autant que le projet initial n'était pas sécurisé, mais la version de Symfony 3.1 n'était plus supportée et des failles de sécurité commencaient à apparaitre, comme nous l'a rappelé GitHub lors de l'installation du projet :
 
-<img src="./images/erreur-securite.PNG" style="width: 50%">
+<img src="./images/erreur-securite.PNG">
 
-Dans le même temps, qui dit montée de version Symfony, dit aussi montée de version PHP. Nous sommes passé de la 5.4 à la 7.2, ce qui nous as permis d'éliminer bon nombre de méthode PHP dépréciées.
+Dans le même temps, qui dit montée de version Symfony, dit aussi montée de version PHP. Nous sommes passé de la version 5.4 à la version 7.2, ce qui nous as permis d'éliminer bon nombre de méthodes PHP dépréciées.
 
 ## Audit de performance de l'application
 
@@ -32,21 +32,13 @@ Pour les deux outils utilisés (BlackFire, Chrome Dev Tools), nous faisons 1 tes
 
 Après chaque test de performance, chaque application est rechargée entièrement, y compris le cache de l'application (via un `php bin/console cache:clear`).
 
-Bonus : relevés de performance avec l'outil "Audit" de Google Dev Tools
-
-Pour compléter nos données, nous avons aussi effectué un test sur chaque application avec l'outil d'Audits de Chrome dev tools.
-
-Grâce à ces données, nous allons pouvoir allez plus loin dans notre audit afin d'optimiser notre application.
-
-Cet outil nous permet de réaliser un test encore plus fiable sur chaque application car il simule la même connexion entre les tests.
-
-Paramètres lors des tests (BlackFire puis Chrome dev tools) :
+Pour compléter nos données, nous avons aussi effectué un test sur chaque application avec l'outil d'Audits de Chrome dev tools. Grâce à ces données, nous allons pouvoir allez plus loin dans notre audit afin d'optimiser notre application. Cet outil nous permet de réaliser un test encore plus fiable sur chaque application car il simule la même connexion entre les tests.
 
 Nous testons les applications en local, elles ne sont pas hébergées en ligne. Nous avons donc adaptés les paramètres au niveau de la console Google pour simuler une connexion identique entre les tests :
 
-Throttling : Connexion 4G normale
+-   Throttling : Connexion 4G normale
 
-<img src="./images/audits/throtling-chrome.JPG" style="width: 50%">
+<img src="./images/audits/throtling-chrome.JPG" style="width: 70%">
 
 ### Blackfire + Profiler Symfony
 
@@ -54,9 +46,7 @@ Dans cet audit de performance, nous allons utilisé BlackFire pour relever le te
 
 Malheureusement, nous ne pouvons pas avoir accès à d'autres métriques avec un plan gratuit. Nous allons donc compléter cet audit avec les informations du profiler Symfony. Plus précisément, nous allons relever le nombre d'appels à la base de données ainsi que le temps d'éxécution des requêtes SQL.
 
-Résultats des relevés de performance
-
-Ajout comparaison blackfire entre applications
+Résultats des relevés de performance :
 
 | Application initiale   | Chargement ressources (s) | Mémoire consommée (mb) | Nombre requêtes SQL | Temps exécution SQL (s) |
 | ---------------------- | ------------------------- | ---------------------- | ------------------- | ----------------------- |
@@ -100,23 +90,25 @@ Résultats des relevés de performance
 
 ### Conclusions
 
-Blackfire (comparaison avant / après) + Profiler Symfony
+#### BlackFire - Profiler Symfony
 
-Les deux audits réalisés entre l'application initiale et l'application ayant subi nos modifications nous montrent que notre application est légèrement moins performante dans la globalité.
+Les deux audits réalisés entre l'application initiale et l'application améliorée nous montrent que notre application est légèrement moins performante dans la globalité.
 
-Tous les paramètres testés sont plus importants sur notre application par rapport à l'initiale. Cela s'explique par le fait que nous avons rajouté de nouvelles fonctionnalités à cette application. Le rattachement d'une tâche à un utilisateur et l'ajout d'une gestion des rôles utilisateurs rajoute des requêtes supplémentaire vers la base de donnée. Ces comportements rajoutent donc une consommation de ressource qui est mis en évidence par BlackFire.
+Tous les paramètres testés sont plus importants sur notre application par rapport à l'initiale. Cela s'explique par le fait que nous avons ajouté de nouvelles fonctionnalités à cette application. Le rattachement d'une tâche à un utilisateur et l'ajout d'une gestion des rôles utilisateurs rajoute des requêtes supplémentaires vers la base de donnée. Ces comportements augmentent la consommation de ressources qui est mis en évidence par BlackFire.
 
 D'une manière générale, les deux applications reste très légères avec une consommation de ressource négligeable et peu de requêtes vers la base de données.
 
 Néanmoins, et nous l'avons vu avec l'ajout de nouvelles fonctionnalités, l'application peut vite se ralentir et il faut donc faire attention à la façon d'implémenter les nouvelles fonctionnalités. L'enjeu est de coder de façon la plus ergonomique possible et toujours bien respecter les [standards de notre version de Symfony](https://symfony.com/doc/4.2/best_practices/index.html).
 
-Google Dev Tools (comparaison avant / après)
+#### Google Dev Tools
 
 Nos résultats obtenus en utilisant la console Google nous permettent de montrer que l'accès aux pages de l'application est plus rapide après avoir fait nos améliorations. Néanmoins, on peut voir que le poids des ressources totales des pages est globalement supérieur sur l'application améliorée.
 
-Alors comment est-ce possible que l'application se charge plus rapidement alors qu'elle gère plus de ressource ? Cela est du au fait que nous avons installé le service webpack encore géré par Symfony pour nous permettre une meilleure gestion des assets et scripts du site.
+Alors comment est-ce possible que l'application se charge plus rapidement alors qu'elle gère plus de ressource ?
 
-De plus, le poids des ressources est plus important sur l'application améliorée car notre application doit maintenant un fichier javascript "bundlé" et minifié qui gère beaucoup mieux les images, les scripts etc... Ce système permet aussi une mise en cache supplémentaire (couplé à celle de Symfony) pour accéder aux pages encore plus rapidement.
+Cela est du au fait que nous avons installé le service webpack encore géré par Symfony pour nous permettre une meilleure gestion des assets et scripts du site.
+
+De plus, le poids des ressources est plus important sur l'application améliorée car notre application doit maintenant charger un fichier javascript "bundlé" et minifié qui gère beaucoup mieux les images, les scripts etc... Ce système permet aussi une mise en cache supplémentaire (couplé à celle de Symfony) pour accéder aux pages encore plus rapidement.
 
 Pour compléter notre analyse, nous avons utilisé l'outil "Audits" de Chrome Dev Tools pour pouvoir accès à davantage de métrique, notamment sur la performance de l'application.
 

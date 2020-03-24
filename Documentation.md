@@ -1,6 +1,6 @@
 # Documentation : comment fonctionne l'authentification ?
 
-Cette documentation vous explique comment l'implémentation de l'authentification a été faite. Elle va montrer quels fichiers il faut modifier et pourquoi puis comment s'opère l'authentification au travers du composant Security de Symfony.
+Cette documentation vous explique comment l'implémentation de l'authentification a été faite sur l'application. Elle va vous montrer quels fichiers il faut modifier et pourquoi. Elle vous expliquera aussi comment s'opère l'authentification au travers du composant Security de Symfony.
 
 ## Construction de l'entité User
 
@@ -85,7 +85,7 @@ Le provideur de Symfony permet de créer et d'authentifier des utilisateurs en t
 
 Il est nécessaire dans la configuration d'indiquer au provider où aller chercher les informations utilisateurs. Dans notre cas, ce sera dans l'entité User créée juste avant :
 
-```text
+```yaml
 providers:
 	doctrine:
 		entity:
@@ -93,9 +93,9 @@ providers:
 			property: username
 ```
 
-La class User doit être renseigné en suivant le namespace choisi. Dans notre cas ce sera `App\Entity\User`. Dans l'exemple précédent, nous utilisons un alias au niveau de doctrine pour ne pas avoir à rentrer tous le namespace :
+La classe User doit être renseignée en suivant le namespace choisi. Dans notre cas ce sera `App\Entity\User`. Dans l'exemple précédent, nous utilisons un alias au niveau de doctrine pour ne pas avoir à rentrer tous le namespace :
 
-```text
+```yaml
 mappings:
 	App:
 		is_bundle: false
@@ -105,9 +105,9 @@ mappings:
 		alias: App
 ```
 
-Dans notre application nous avons choisi d'utiliser une entity Symfony pour implémenter l'authentification. Il nous permet d'utilliser la structure de notre entity User et d'avoir une liaison directe avec la base de données. De cette manière, nous irons chercher les utilisateurs directement en base de données avec l'aide du composant Entity.
+Dans notre application nous avons choisi d'utiliser une entity Symfony pour implémenter l'authentification. Cela nous permet d'utilliser la structure de notre entity User et d'avoir une liaison directe avec la base de données. De cette manière, nous irons chercher les utilisateurs directement en base de données avec l'aide du composant Entity.
 
-Il est aussi possible de choisir entre plusieurs options de configuration comme par exemple `users_in_memory` qui permet de rentrer directement dans le fichier `security.yaml` les informations utilisateurs.
+Il est aussi possible de choisir entre plusieurs options de configuration comme par exemple `users_in_memory` qui permet de rentrer les informations utilisateurs directement dans le fichier `security.yaml`.
 
 Pour plus d'information concernant cette partie de la configuration, vous pouvez vous [rendre ici](https://symfony.com/doc/4.2/security/user_provider.html).
 
@@ -115,22 +115,22 @@ Pour plus d'information concernant cette partie de la configuration, vous pouvez
 
 La partie encoder de la configuration du composant Security permet de configurer l'encodage des mots de passe de l'application.
 
-```text
+```yaml
 encoders:
 	App\Entity\User: bcrypt
 ```
 
-Nous devons ici choisir quel entité est concerné par l'authentification et l'a nommer en suivant le namespace de l'entité. Dans notre cas ce sera `App\Entity\User`. L'option `bcrypt` concerne le type d'encodage choisi pour crypter les mots de passe.
+Nous devons ici choisir quelle entité est concernée par l'authentification et la nommer en suivant le namespace de l'entité. Dans notre cas ce sera `App\Entity\User`. L'option `bcrypt` concerne le type d'encodage choisi pour crypter les mots de passe.
 
-Il est aussi possible de paramétrer une deuxième option `cost` qui permet de choisir l'importance de l'encodage effectué par le composant Security de Symfony. Mais attention à ne pas abuser de ce cout car il ralentit forcément l'application lors de cout élevé.
+Il est aussi possible de paramétrer une deuxième option `cost` qui permet de choisir l'importance de l'encodage effectué par le composant Security de Symfony. Mais attention à ne pas abuser de cet option car elle ralentit forcément l'application lors d'un cout d'encodage élevé.
 
 ### Security.yaml - Le firewall
 
-Le partie firewall (littéralement le pare feu) est la partie la plus importante de la configuration du `security.yaml`. Il consiste à définir les règles d'authentification utilisées sur l'application. La configuration du firewall permet aussi de restreindre les accès de l'application aux utilisateurs authentifiés mais aussi de définir la marche à suivre en terme de connexion et de déconnexion.
+Le partie firewall (littéralement le pare feu) est la partie la plus importante de la configuration du `security.yaml`. Elle consiste à définir les règles d'authentification utilisées sur l'application. La configuration du firewall permet aussi de restreindre les accès de l'application aux utilisateurs authentifiés mais aussi de définir la marche à suivre en terme de connexion et de déconnexion.
 
-La première partie de la configuration du firewall est de définir les sources de l'application ignorés par le pare feu de Symfony. Par exemple, nous ne voulons pas appliquer de vérification sur les assets de l'application. Par conséquent, nous allons écrire le code suivant :
+La première partie de la configuration du firewall permet de définir les sources de l'application ignorés par le pare feu de Symfony. Par exemple, nous ne voulons pas appliquer de vérification sur les assets de l'application. Par conséquent, nous allons écrire le code suivant :
 
-```text
+```yaml
 dev:
 	pattern: ^/(_(profiler|wdt)|css|images|js)/
 	security: false
@@ -140,7 +140,7 @@ Ce code permet, via une regex et la clé `security` à false, d'ignorer les sour
 
 La partie `main` du firewall définit le comportement du pare-feu pour tous le site.
 
-```text
+```yaml
 main:
 	anonymous: ~
 	pattern: ^/
@@ -157,26 +157,26 @@ Le `pattern` à indiquer ici est beaucoup moins restrictif puisque l'on englobe 
 
 La 3ème clé de configuration de la partie `main` est le fournisseur d'authentification. Il permet de configurer la route utilisé pour se connecter. Il existe plusieurs types de fournisseur d'authentification que vous pouvez [consulter ici](https://symfony.com/doc/4.2/security/auth_providers.html).
 
-Dans notre application nous allons utiliser `form_login`, c'est à dire que nous allons utiliser un formulaire d'authentification pour se connecter. Pour que le système de sécurité puisse reconnaitre le formulaire et travailler avec lui, il faut lui définir, dans la clé `cehck_path`, la route associé au formulaire : `login`.
+Dans notre application nous allons utiliser `form_login`, c'est à dire que nous allons utiliser un formulaire d'authentification pour se connecter. Pour que le système de sécurité puisse reconnaitre le formulaire et travailler avec lui, il faut lui définir, dans la clé `check_path`, la route associée au formulaire : `login`.
 
 Au préalable, il faudra définir dans un controller la route `login` qui se chargera d'afficher le formulaire de connexion. De cette manière, on précise aussi au système de sécurité de Symfony que la route `login` est accessible même en étant non connecté.
 
 Il y a donc deux fichiers à ajouter pour créer ce formulaire de connexion :
 
--   [`App\Controller\UserController`](https://github.com/thomas-claireau/PHP-P8-Openclassrooms/blob/dev/src/Controller/UserController.php) : permet d'ajouter le formulaire sur la page à l'aide de la méthode `createForm()` qui se chargera d'afficher le formulaire sur la route associé : `/login`
--   [`App\Form\UserType`](https://github.com/thomas-claireau/PHP-P8-Openclassrooms/blob/dev/src/Form/UserType.php) : permet de construire le formulaire de connexion à l'aide du [form builder](https://symfony.com/doc/current/forms.html) de Symfony.
+-   [`App\Controller\UserController`](https://github.com/thomas-claireau/PHP-P8-Openclassrooms/blob/master/src/Controller/UserController.php) : permet d'ajouter le formulaire sur la page à l'aide de la méthode `createForm()` qui se chargera d'afficher le formulaire sur la route associé : `/login`
+-   [`App\Form\UserType`](https://github.com/thomas-claireau/PHP-P8-Openclassrooms/blob/master/src/Form/UserType.php) : permet de construire le formulaire de connexion à l'aide du [form builder](https://symfony.com/doc/current/forms.html) de Symfony.
 
 Le dernière clé de configuration de la partie `main` est la clé `logout` qui définit les règles de déconnexion lié au pare-feu Symfony.
 
-```text
+```yaml
 logout:
 	path: logout
 	target: homepage
 ```
 
-On définit, comme le système de connexion, une route associé à la déconnexion de l'utilisateur, via la clé `path`. Il faudra donc ajouter dans le `UserController` une route pour la déconnexion car elle n'existe pas pour l'instant.
+On définit, comme le système de connexion, une route associée à la déconnexion de l'utilisateur, via la clé `path`. Il faudra donc ajouter dans le `UserController` une route pour la déconnexion car elle n'existe pas pour l'instant.
 
-On pourra définir aussi, si ce n'a pas été fait dans le controlleur, une clé `target` qui permet de rediriger l'utilisateur déconnecté vers une route spécifique. Nous avons choisi de rediriger vers la page d'accueil.
+On pourra définir aussi, si ca n'a pas été fait dans le controlleur, une clé `target` qui permet de rediriger l'utilisateur déconnecté vers une route spécifique. Nous avons choisi de rediriger vers la page d'accueil.
 
 ### Security.yaml - Access control
 
@@ -187,7 +187,7 @@ Comme on le précisait un peu plus haut dans la documentation, la clé de config
 
 Pour l'exemple, voici l'`access_control` que nous avons mis en place pour l'application :
 
-```text
+```yaml
 access_control:
 	- { path: ^/login, roles: IS_AUTHENTICATED_ANONYMOUSLY }
 	- { path: ^/, roles: ROLE_USER }
@@ -197,17 +197,17 @@ Vous voyez qu'il est aussi possible de renseigner un role anonyme `IS_AUTHENTICA
 
 ## Mise en place des Voters de Symfony
 
-L'utilisateur d'`access_control` est conseillé dans la plupart des cas, mais si nous voulons une gestion plus poussé des rôles dans notre application (ce qui est notre cas), nous devons utiliser le système de [Voter Symfony](https://symfony.com/doc/current/security/voters.html).
+L'utilisateur d'`access_control` est conseillé dans la plupart des cas, mais si nous voulons une gestion plus poussée des rôles dans notre application (ce qui est notre cas), nous devons utiliser le système de [Voter Symfony](https://symfony.com/doc/current/security/voters.html).
 
 Un voter permet d'autoriser un utilisateur à effectuer une action particulière (ajouter une tâche, voir la liste des utilisateurs etc...), de manière beaucoup plus "maléable" qu'avec la configuration `access_control`.
 
-Pour ajouter un voter, il faut passer la terminal et la console Symfony, et définir ensuite le nom de la class :
+Pour ajouter un voter, il faut passer par le terminal et la console Symfony, et définir ensuite le nom de la classe :
 
 ```text
 ~ php bin/console make:voter
 ```
 
-Par exemple, dans notre application, nous avons mis en place un système de Voter pour l'accès à la gestion des utilisateurs que nous devons restreinte au ROLE_ADMIN. Nous avons donc crée une classe : [`App\Security\Voter\UserVoter`](https://github.com/thomas-claireau/PHP-P8-Openclassrooms/blob/dev/src/Security/Voter/UserVoter.php).
+Par exemple, dans notre application, nous avons mis en place un système de Voter pour l'accès à la gestion des utilisateurs que nous devons restreinte au `ROLE_ADMIN`. Nous avons donc crée une classe : [`App\Security\Voter\UserVoter`](https://github.com/thomas-claireau/PHP-P8-Openclassrooms/blob/master/src/Security/Voter/UserVoter.php).
 
 Pour mettre en place un Voter Symfony, il faut respecter une certaine configuration :
 
@@ -217,7 +217,7 @@ Pour mettre en place un Voter Symfony, il faut respecter une certaine configurat
     -   Créer un utilisateur
     -   Modifier un utilisateur
 
-Nous allons donc créer 3 constances PHP en suivant ce format :
+Nous allons donc créer 3 constantes PHP en suivant ce format :
 
 ```php
 const VIEW = 'view';
@@ -227,10 +227,10 @@ const UPDATE = 'update';
 
 Ensuite, deux méthodes sont obligatoires dans l'utilisation d'un Voter Symfony :
 
--   `supports()` : Cette méthode vérifié que le "sujet" passé en paramètre est bien une instance de la classe `App\Entity\User`. De plus, elle vérifie que l'attribut passé en paramètre correspond bien à une constante de la classe (dans notre cas : VIEW, UPDATE ou CREATE)
+-   `supports()` : Cette méthode vérifie que le "sujet" passé en paramètre est bien une instance de la classe `App\Entity\User`. De plus, elle vérifie que l'attribut passé en paramètre correspond bien à une constante de la classe `App\Security\Voter\UserVoter` (dans notre cas : VIEW, UPDATE ou CREATE)
 -   `voteOnAttribute()` : en fonction de l'attribut utilisé, on décidera de retourner une classe en particulier qui vérifiera que l'utilisateur a bien les accès demandés. Par exemple, si l'attribut est VIEW, on appellera une méthode `canView()` (qui peut s'appeller comme vous le voulez) qui vérifie les droits pour accéder à la liste des utilisateurs.
 
-Maintenant que nous avons notre Voter Symfony de configuré, il faut l'utiliser dans notre controller [`App\Controller\UserController`](https://github.com/thomas-claireau/PHP-P8-Openclassrooms/blob/dev/src/Controller/UserController.php).
+Maintenant que nous avons notre Voter Symfony configuré, il faut l'utiliser dans notre controller [`App\Controller\UserController`](https://github.com/thomas-claireau/PHP-P8-Openclassrooms/blob/master/src/Controller/UserController.php).
 
 La première chose à faire est d'instancier l'interface `AuthorizationCheckerInterface` pour nous permettre d'utiliser la méthode `isGranted()` afin de vérifier que l'utiliseur connecté a bien le bon rôle pour effectuer l'action :
 
@@ -243,10 +243,10 @@ if ($this->authorization->isGranted(UserVoter::CREATE, $this->getUser())) {
 
 ```
 
-Dans cette méthode `isGranted()`, nous avons donc besoin de définir la constante utilisé (VIEW, UPDATE, CREATE) et défini dans le voter ainsi que l'utilisateur actuellement connecté.
+Dans cette méthode `isGranted()`, nous avons donc besoin de définir la constante utilisé (VIEW, UPDATE, CREATE) issue de la classe `App\Security\Voter\UserVoter` ainsi que l'utilisateur actuellement connecté.
 
 La méthode renvoit `true` si l'utilisateur est autorisé et `false` dans le cas contraire.
 
 ## Contribuez sur ce projet !
 
-Ca y est, vous êtes au point sur l'authentification sur Symfony ? Vous souhaitez collaborer sur le projet ? Merci de suivre les [règles de contribution](https://github.com/thomas-claireau/PHP-P8-Openclassrooms/blob/dev/CONTRIBUTING.md) mises en place.
+Ca y est, vous êtes au point sur l'authentification sur Symfony ? Vous souhaitez collaborer sur le projet ? Merci de suivre les [règles de contribution](https://github.com/thomas-claireau/PHP-P8-Openclassrooms/blob/master/CONTRIBUTING.md) mises en place.
